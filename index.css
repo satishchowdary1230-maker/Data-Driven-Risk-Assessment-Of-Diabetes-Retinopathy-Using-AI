@@ -1,0 +1,1014 @@
+/* ==========================================================================
+   RetinaCare AI - CDSS CSS Design System
+   ========================================================================== */
+
+/* Design Tokens & Theme Variables */
+:root {
+    --bg-primary: #0b0f19;
+    --bg-secondary: #131b2e;
+    --bg-card: #1c263e;
+    --bg-card-hover: #243254;
+    
+    --border-color: #2e3e65;
+    --border-color-active: #3d568c;
+    
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    
+    /* Clinical Grading & Accent Colors */
+    --color-normal: #10b981;       /* Emerald Green */
+    --color-mild: #0ea5e9;         /* Light Blue */
+    --color-moderate: #f59e0b;     /* Amber Yellow */
+    --color-severe: #ef4444;       /* Crimson Red */
+    --color-critical: #d946ef;     /* Magenta Purple */
+    
+    --color-primary: #00d2ff;      /* Clinical Accent Blue */
+    --color-primary-rgb: 0, 210, 255;
+    
+    --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --shadow-glow: 0 0 15px rgba(0, 210, 255, 0.25);
+    
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.25s ease;
+}
+
+/* Reset & Base Styles */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+/* App Layout */
+.app-container {
+    display: flex;
+    min-height: 100vh;
+    width: 100vw;
+}
+
+/* Sidebar Styling */
+.sidebar {
+    width: 320px;
+    background-color: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    flex-shrink: 0;
+}
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+}
+
+.logo-icon {
+    font-size: 24px;
+    color: var(--color-primary);
+    text-shadow: 0 0 8px rgba(var(--color-primary-rgb), 0.5);
+}
+
+.logo-text h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.logo-text span {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.patient-section, .presets-section {
+    margin-bottom: 28px;
+}
+
+.patient-section h2, .presets-section h2 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.section-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    line-height: 1.4;
+}
+
+/* Form Controls */
+.input-group {
+    margin-bottom: 16px;
+}
+
+.input-row {
+    display: flex;
+    gap: 12px;
+}
+
+.input-row .input-group {
+    flex: 1;
+}
+
+label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+select {
+    width: 100%;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-primary);
+    padding: 10px 12px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    transition: var(--transition-fast);
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus,
+select:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(var(--color-primary-rgb), 0.15);
+}
+
+/* Button Presets */
+.preset-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 16px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: var(--transition-normal);
+    text-align: center;
+}
+
+.btn-preset {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    justify-content: flex-start;
+    padding: 10px 14px;
+}
+
+.btn-preset:hover {
+    background-color: var(--bg-card-hover);
+    border-color: var(--border-color-active);
+}
+
+.btn-preset.active {
+    background-color: rgba(var(--color-primary-rgb), 0.1);
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-glow);
+}
+
+.btn-preset i {
+    width: 16px;
+    text-align: center;
+}
+
+.text-success { color: var(--color-normal); }
+.text-info { color: var(--color-mild); }
+.text-warning { color: var(--color-moderate); }
+.text-danger { color: var(--color-severe); }
+.text-critical { color: var(--color-critical); }
+
+/* Main Workspace */
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    background-color: var(--bg-primary);
+}
+
+.top-bar {
+    height: 70px;
+    border-bottom: 1px solid var(--border-color);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: var(--bg-secondary);
+}
+
+.bar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.bar-left h2 {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.clinical-badge {
+    background-color: rgba(239, 68, 68, 0.15);
+    color: var(--color-severe);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.btn-outline {
+    background-color: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.btn-outline:hover {
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    border-color: var(--border-color-active);
+}
+
+.btn-primary {
+    background-color: var(--color-primary);
+    color: #000;
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    background-color: #33d9ff;
+    box-shadow: 0 0 12px rgba(var(--color-primary-rgb), 0.4);
+}
+
+/* 3-Panel Dashboard Grid Layout */
+.grid-layout {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 1fr;
+    gap: 24px;
+    padding: 24px 32px;
+    flex: 1;
+    min-height: 0;
+}
+
+/* Card Panel Design */
+.panel {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-md);
+    overflow-y: auto;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 12px;
+}
+
+.panel-header h3 {
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-primary);
+}
+
+.panel-header h3 i {
+    color: var(--color-primary);
+}
+
+/* Panel 1: Retina Map */
+.panel-retina-map {
+    position: relative;
+}
+
+.canvas-instructions {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    line-height: 1.4;
+}
+
+.retina-container {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #070a12;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    padding: 16px;
+    position: relative;
+    min-height: 380px;
+}
+
+.canvas-wrapper {
+    position: relative;
+    width: 380px;
+    height: 380px;
+}
+
+#retina-canvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background-color: #240a00; /* Dark choroid red */
+    cursor: crosshair;
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(255, 60, 0, 0.15);
+}
+
+.retina-labels {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+.label-tag {
+    position: absolute;
+    font-size: 9px;
+    font-weight: 600;
+    background-color: rgba(11, 15, 25, 0.8);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 2px 6px;
+    border-radius: 10px;
+    transform: translate(-50%, -50%);
+    opacity: 0.55;
+    transition: opacity var(--transition-normal);
+}
+
+.canvas-wrapper:hover .label-tag {
+    opacity: 0.85;
+}
+
+/* Biomarker Brush Selection */
+.biomarker-painter {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+}
+
+.painter-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    display: block;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+}
+
+.painter-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.btn-painter {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 6px 10px;
+    font-size: 11px;
+    flex: 1;
+    min-width: 105px;
+    justify-content: flex-start;
+}
+
+.btn-painter:hover {
+    border-color: var(--border-color-active);
+    color: var(--text-primary);
+}
+
+.btn-painter.active {
+    background-color: rgba(var(--color-primary-rgb), 0.08);
+    border-color: var(--marker-color);
+    color: var(--text-primary);
+    box-shadow: 0 0 8px rgba(var(--color-primary-rgb), 0.1);
+}
+
+.marker-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 4px;
+    flex-shrink: 0;
+}
+
+/* Panel 2: Clinical Inputs */
+.clinical-group {
+    background-color: rgba(28, 38, 62, 0.3);
+    border: 1px solid rgba(46, 62, 101, 0.4);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.clinical-group h4 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-primary);
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(46, 62, 101, 0.3);
+    padding-bottom: 6px;
+}
+
+.biomarker-counters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.counter-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.counter-item label {
+    font-size: 10px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+
+.counter-control {
+    display: flex;
+    align-items: center;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.counter-control input[type="number"] {
+    border: none;
+    border-radius: 0;
+    text-align: center;
+    padding: 6px 4px;
+    background-color: transparent;
+    font-weight: 600;
+}
+
+/* Hide spin buttons in Firefox/Chrome */
+.counter-control input[type="number"]::-webkit-outer-spin-button,
+.counter-control input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.counter-control input[type="number"] {
+    -moz-appearance: textfield;
+}
+
+.btn-counter {
+    background-color: rgba(46, 62, 101, 0.4);
+    border: none;
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: bold;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    transition: background-color var(--transition-fast);
+}
+
+.btn-counter:hover {
+    background-color: rgba(46, 62, 101, 0.8);
+}
+
+/* Checkbox Custom Styling */
+.checkbox-container {
+    display: flex;
+    position: relative;
+    padding-left: 26px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text-secondary);
+    user-select: none;
+    align-items: center;
+}
+
+.checkbox-container input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+.checkmark {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    height: 16px;
+    width: 16px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    transition: var(--transition-fast);
+}
+
+.checkbox-container:hover input ~ .checkmark {
+    border-color: var(--border-color-active);
+}
+
+.checkbox-container input:checked ~ .checkmark {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+}
+
+.checkbox-container input:checked ~ .checkmark:after {
+    display: block;
+}
+
+.checkbox-container .checkmark:after {
+    left: 5px;
+    top: 2px;
+    width: 4px;
+    height: 8px;
+    border: solid #000;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.quadrant-matrix {
+    margin-bottom: 16px;
+    padding: 12px;
+    border-radius: 6px;
+    background-color: rgba(11, 15, 25, 0.3);
+    border: 1px dashed var(--border-color);
+}
+
+.matrix-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 8px;
+    letter-spacing: 0.02em;
+}
+
+.toggle-inputs {
+    margin-top: 12px;
+}
+
+.macular-edema-section {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(46, 62, 101, 0.3);
+}
+
+.macular-edema-section h5 {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+
+/* Systemic Risks - Sliders */
+.slider-group {
+    margin-bottom: 20px;
+}
+
+.slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.slider-value {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--color-primary);
+}
+
+.clinical-slider {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border-color);
+    outline: none;
+    transition: background var(--transition-fast);
+}
+
+.clinical-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0, 210, 255, 0.4);
+    transition: transform var(--transition-fast);
+}
+
+.clinical-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+}
+
+.clinical-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border: none;
+    border-radius: 50%;
+    background: var(--color-primary);
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0, 210, 255, 0.4);
+}
+
+.slider-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 9px;
+    color: var(--text-muted);
+}
+
+/* Panel 3: Live CDSS Reports */
+.grading-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.grading-box {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.box-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+}
+
+.grade-badge {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 700;
+    padding: 6px 16px;
+    border-radius: 6px;
+    width: 100%;
+    text-align: center;
+    letter-spacing: -0.01em;
+    background-color: rgba(16, 185, 129, 0.1);
+    color: var(--color-normal);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    transition: all var(--transition-normal);
+}
+
+.grading-sub-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+}
+
+.sub-badge {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 4px;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.03);
+    width: 100%;
+    transition: all var(--transition-normal);
+}
+
+/* Report Textarea & Formatting */
+.report-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: #070a12;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    min-height: 250px;
+}
+
+.report-header {
+    background-color: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.report-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.btn-sm {
+    padding: 6px 10px;
+    font-size: 11px;
+    border-radius: 4px;
+}
+
+.btn-icon-only {
+    padding: 6px;
+    font-size: 13px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.btn-icon-only:hover {
+    color: var(--color-severe);
+    border-color: var(--color-severe);
+    background-color: rgba(239, 68, 68, 0.1);
+}
+
+.report-textarea {
+    width: 100%;
+    flex: 1;
+    background-color: transparent;
+    border: none;
+    resize: none;
+    color: #e2e8f0;
+    padding: 16px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    outline: none;
+}
+
+/* Medico-Legal Disclaimer Box */
+.legal-disclaimer {
+    background-color: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+.legal-disclaimer i {
+    color: var(--color-moderate);
+    font-size: 14px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--border-color-active);
+}
+
+/* ==========================================================================
+   Print Stylesheet
+   ========================================================================== */
+@media print {
+    body {
+        background-color: #fff !important;
+        color: #000 !important;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+    
+    .sidebar,
+    .top-bar,
+    .canvas-instructions,
+    .biomarker-painter,
+    .panel-clinical-inputs,
+    .report-header,
+    .legal-disclaimer,
+    #btn-clear-canvas,
+    #btn-reset-all {
+        display: none !important;
+    }
+    
+    .app-container {
+        display: block;
+        min-height: auto;
+        width: 100%;
+    }
+    
+    .grid-layout {
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        gap: 20px;
+    }
+    
+    .panel {
+        background-color: #fff !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+    
+    .panel-retina-map {
+        page-break-after: avoid;
+        align-items: center;
+    }
+    
+    .retina-container {
+        background-color: #fff !important;
+        border: 1px solid #ccc !important;
+        padding: 5px !important;
+        min-height: auto !important;
+    }
+    
+    .canvas-wrapper {
+        width: 250px;
+        height: 250px;
+    }
+    
+    #retina-canvas {
+        background-color: #fff !important;
+        box-shadow: none !important;
+        border: 1px solid #000 !important;
+    }
+    
+    .label-tag {
+        background-color: rgba(255, 255, 255, 0.9) !important;
+        border: 1px solid #000 !important;
+        color: #000 !important;
+        opacity: 1 !important;
+    }
+
+    .panel-diagnostic-output {
+        width: 100%;
+        page-break-before: avoid;
+    }
+
+    .grading-dashboard {
+        flex-direction: row;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        padding: 10px;
+        margin-bottom: 20px;
+    }
+
+    .grading-box {
+        background-color: #fff !important;
+        border: none !important;
+        padding: 5px !important;
+        flex: 1;
+    }
+
+    .grading-sub-row {
+        display: flex;
+        flex: 2;
+        gap: 10px;
+    }
+
+    .grade-badge, .sub-badge {
+        background-color: #eee !important;
+        color: #000 !important;
+        border: 1px solid #ccc !important;
+        font-size: 14px !important;
+        padding: 4px !important;
+    }
+    
+    .report-box {
+        background-color: #fff !important;
+        border: 1px solid #ccc !important;
+        border-radius: 6px !important;
+        height: auto !important;
+        min-height: auto !important;
+    }
+    
+    .report-textarea {
+        color: #000 !important;
+        font-family: inherit !important;
+        font-size: 12px !important;
+        overflow: visible !important;
+        height: auto !important;
+        white-space: pre-wrap !important;
+    }
+    
+    /* Add a custom clinical print header */
+    body::before {
+        content: "CLINICAL DECISION SUPPORT REPORT - RETINACARE AI\nPatient Diagnostic & Risk Stratification Assessment\nGenerated on " attr(data-print-date) "\n----------------------------------------------------------------------";
+        display: block;
+        font-family: var(--font-heading);
+        font-weight: bold;
+        font-size: 14px;
+        white-space: pre-wrap;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+}

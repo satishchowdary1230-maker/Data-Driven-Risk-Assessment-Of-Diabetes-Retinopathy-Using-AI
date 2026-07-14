@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Clinical Decision Support System (CDSS) for Diabetic Retinopathy screening, severity grading, and risk assessment.">
+    <title>Diabetic Retinopathy Diagnostic & Care Assistant</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome for medical icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Main Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-eye logo-icon"></i>
+                <div class="logo-text">
+                    <h1>RetinaCare AI</h1>
+                    <span>CDSS Dashboard v1.0</span>
+                </div>
+            </div>
+            <!-- Patient Metadata Form -->
+            <section class="patient-section">
+                <h2><i class="fa-solid fa-id-card"></i> Patient Metadata</h2>
+                <div class="input-group">
+                    <label for="patient-id">Patient ID</label>
+                    <input type="text" id="patient-id" placeholder="e.g. PT-94021" value="PT-88349">
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="patient-age">Age</label>
+                        <input type="number" id="patient-age" min="1" max="120" value="62">
+                    </div>
+                    <div class="input-group">
+                        <label for="patient-gender">Gender</label>
+                        <select id="patient-gender">
+                            <option value="Male">Male</option>
+                            <option value="Female" selected>Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="exam-date">Exam Date</label>
+                    <input type="date" id="exam-date">
+                </div>
+                <div class="input-group">
+                    <label for="clinician-name">Assigned Clinician</label>
+                    <input type="text" id="clinician-name" placeholder="Dr. Name" value="Dr. Sarah Jenkins, MD">
+                </div>
+            </section>
+
+            <!-- Case Presets -->
+            <section class="presets-section">
+                <h2><i class="fa-solid fa-sliders"></i> Case Presets</h2>
+                <p class="section-desc">Instantly populate clinical profiles and retinal maps for testing severity
+                    levels.</p>
+                <div class="preset-buttons">
+                    <button class="btn btn-preset active" id="preset-normal" title="Normal retina profile">
+                        <i class="fa-solid fa-circle-check text-success"></i> No DR
+                    </button>
+                    <button class="btn btn-preset" id="preset-mild" title="Mild NPDR profile">
+                        <i class="fa-solid fa-circle-exclamation text-info"></i> Mild NPDR
+                    </button>
+                    <button class="btn btn-preset" id="preset-moderate" title="Moderate NPDR with CSME profile">
+                        <i class="fa-solid fa-circle-question text-warning"></i> Mod NPDR + DME
+                    </button>
+                    <button class="btn btn-preset" id="preset-severe" title="Severe NPDR profile">
+                        <i class="fa-solid fa-circle-xmark text-danger"></i> Severe NPDR
+                    </button>
+                    <button class="btn btn-preset" id="preset-pdr" title="Proliferative DR profile">
+                        <i class="fa-solid fa-triangle-exclamation text-critical"></i> Proliferative DR
+                    </button>
+                </div>
+            </section>
+
+            <!-- Clinical Dataset Selector -->
+            <section class="dataset-section">
+                <h2><i class="fa-solid fa-database"></i> Clinical Dataset</h2>
+                <p class="section-desc">Load cases from the built-in database of 12 clinical records.</p>
+                <div class="input-group">
+                    <select id="dataset-selector" style="border-color: var(--color-primary);">
+                        <option value="" disabled selected>-- Select a Patient Case --</option>
+                    </select>
+                </div>
+            </section>
+        </aside>
+
+        <!-- Main Dashboard Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="bar-left">
+                    <span class="badge clinical-badge">CLINICAL SUPPORT ONLY</span>
+                    <h2>Diabetic Retinopathy Grading & Risk Stratification</h2>
+                </div>
+                <div class="bar-right">
+                    <button class="btn btn-outline" id="btn-reset-all" title="Reset all entries to default">
+                        <i class="fa-solid fa-rotate-left"></i> Reset Dashboard
+                    </button>
+                </div>
+            </header>
+
+            <div class="grid-layout">
+                <!-- Panel 1: Interactive Retina Map -->
+                <section class="panel panel-retina-map">
+                    <div class="panel-header">
+                        <h3><i class="fa-solid fa-circle-dot"></i> Interactive Retinal Fundus Map</h3>
+                        <div class="panel-actions">
+                            <button class="btn btn-sm btn-icon-only" id="btn-clear-canvas"
+                                title="Clear all custom lesions">
+                                <i class="fa-regular fa-trash-can"></i> Clear Map
+                            </button>
+                        </div>
+                    </div>
+                    <div class="canvas-instructions">
+                        Select a biomarker below, then click/tap on the retinal schematic to map lesions.
+                    </div>
+                    <div class="retina-container">
+                        <!-- Background Schematic SVG and Overlay Canvas -->
+                        <div class="canvas-wrapper">
+                            <canvas id="retina-canvas" width="500" height="500"></canvas>
+                            <div class="retina-labels">
+                                <span class="label-tag label-disc" style="top: 50%; left: 80%;">Optic Disc</span>
+                                <span class="label-tag label-macula" style="top: 50%; left: 35%;">Macula</span>
+                                <span class="label-tag label-fovea" style="top: 50%; left: 35%;">Fovea</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Marker Selection Tool -->
+                    <div class="biomarker-painter">
+                        <span class="painter-title">Biomarker Brush:</span>
+                        <div class="painter-options">
+                            <button class="btn btn-sm btn-painter active" data-lesion="microaneurysm"
+                                style="--marker-color: #ff3b30;">
+                                <span class="marker-dot" style="background-color: #ff3b30;"></span> Microaneurysm
+                            </button>
+                            <button class="btn btn-sm btn-painter" data-lesion="hemorrhage"
+                                style="--marker-color: #d32f2f;">
+                                <span class="marker-dot"
+                                    style="background-color: #d32f2f; border-radius: 3px; width: 10px; height: 10px;"></span>
+                                Hemorrhage
+                            </button>
+                            <button class="btn btn-sm btn-painter" data-lesion="hard_exudate"
+                                style="--marker-color: #ffcc00;">
+                                <span class="marker-dot"
+                                    style="background-color: #ffcc00; transform: rotate(45deg); width: 8px; height: 8px;"></span>
+                                Hard Exudate
+                            </button>
+                            <button class="btn btn-sm btn-painter" data-lesion="soft_exudate"
+                                style="--marker-color: #e0e0e0;">
+                                <span class="marker-dot"
+                                    style="background-color: #e0e0e0; opacity: 0.85; filter: blur(1px); width: 12px; height: 12px;"></span>
+                                Cotton Wool Spot
+                            </button>
+                            <button class="btn btn-sm btn-painter" data-lesion="neovascularization"
+                                style="--marker-color: #e040fb;">
+                                <span class="marker-dot"
+                                    style="background-color: #e040fb; border-radius: 0; width: 10px; height: 4px;"></span>
+                                Neovascularization
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Panel 2: Biomarkers & Systemic Risk Inputs -->
+                <section class="panel panel-clinical-inputs">
+                    <div class="panel-header">
+                        <h3><i class="fa-solid fa-heart-pulse"></i> Biomarkers & Risk Factors</h3>
+                    </div>
+
+                    <!-- Biomarker Quantifiers -->
+                    <div class="clinical-group">
+                        <h4>Retinal Lesions & Biomarkers</h4>
+                        <div class="biomarker-counters">
+                            <div class="counter-item">
+                                <label for="cnt-ma">Microaneurysms (MA)</label>
+                                <div class="counter-control">
+                                    <button class="btn btn-counter" data-target="cnt-ma" data-action="dec">-</button>
+                                    <input type="number" id="cnt-ma" min="0" max="100" value="0">
+                                    <button class="btn btn-counter" data-target="cnt-ma" data-action="inc">+</button>
+                                </div>
+                            </div>
+                            <div class="counter-item">
+                                <label for="cnt-hem">Intraretinal Hemorrhages (HEM)</label>
+                                <div class="counter-control">
+                                    <button class="btn btn-counter" data-target="cnt-hem" data-action="dec">-</button>
+                                    <input type="number" id="cnt-hem" min="0" max="100" value="0">
+                                    <button class="btn btn-counter" data-target="cnt-hem" data-action="inc">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4-2-1 Quadrant Details -->
+                        <div class="quadrant-matrix">
+                            <span class="matrix-title">Quadrants Involved:</span>
+                            <div class="quadrant-checkboxes">
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="quad-hem-4">
+                                    <span class="checkmark"></span>
+                                    Hemorrhages &ge; 20 in all 4 quadrants
+                                </label>
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="quad-vb-2">
+                                    <span class="checkmark"></span>
+                                    Venous Beading in 2+ quadrants
+                                </label>
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="quad-irma-1">
+                                    <span class="checkmark"></span>
+                                    Prominent IRMA in 1+ quadrant
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="toggle-inputs">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="chk-hard-exudates">
+                                <span class="checkmark"></span>
+                                Hard Exudates (HE)
+                            </label>
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="chk-soft-exudates">
+                                <span class="checkmark"></span>
+                                Soft Exudates (Cotton-Wool Spots)
+                            </label>
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="chk-neovascularization">
+                                <span class="checkmark"></span>
+                                Neovascularization (NVD or NVE)
+                            </label>
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="chk-vitreous-hem">
+                                <span class="checkmark"></span>
+                                Vitreous/Preretinal Hemorrhage
+                            </label>
+                        </div>
+
+                        <div class="macular-edema-section">
+                            <h5>Diabetic Macular Edema (DME) Status</h5>
+                            <div class="macular-checks">
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="chk-he-macula">
+                                    <span class="checkmark"></span>
+                                    Hard Exudates in/near Macula (&le; 1 DD)
+                                </label>
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="chk-macular-thickening">
+                                    <span class="checkmark"></span>
+                                    Clinically Significant Macular Thickening
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Systemic Risk Factors -->
+                    <div class="clinical-group">
+                        <h4>Systemic Risk Parameters</h4>
+
+                        <!-- HbA1c Slider -->
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <label for="range-hba1c">HbA1c Level</label>
+                                <span class="slider-value" id="val-hba1c">5.8%</span>
+                            </div>
+                            <input type="range" id="range-hba1c" min="4.0" max="16.0" step="0.1" value="5.8"
+                                class="clinical-slider">
+                            <div class="slider-labels">
+                                <span>&lt; 6.0% (Ideal)</span>
+                                <span>8.0% (Suboptimal)</span>
+                                <span>&gt; 10.0% (Poor Control)</span>
+                            </div>
+                        </div>
+
+                        <!-- Diabetes Duration Slider -->
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <label for="range-duration">Diabetes Duration</label>
+                                <span class="slider-value" id="val-duration">3 Years</span>
+                            </div>
+                            <input type="range" id="range-duration" min="0" max="40" step="1" value="3"
+                                class="clinical-slider">
+                            <div class="slider-labels">
+                                <span>Newly Diagnosed</span>
+                                <span>15 Years</span>
+                                <span>30+ Years</span>
+                            </div>
+                        </div>
+
+                        <!-- BP and Renal Details -->
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label for="bp-systolic">Systolic BP (mmHg)</label>
+                                <input type="number" id="bp-systolic" min="70" max="250" value="120">
+                            </div>
+                            <div class="input-group">
+                                <label for="bp-diastolic">Diastolic BP (mmHg)</label>
+                                <input type="number" id="bp-diastolic" min="40" max="150" value="80">
+                            </div>
+                        </div>
+
+                        <div class="input-group" style="margin-top: 15px;">
+                            <label for="renal-status">Renal Status (Kidney Function)</label>
+                            <select id="renal-status">
+                                <option value="Normal">Normal Function (eGFR &ge; 90)</option>
+                                <option value="Mild">Mild CKD (eGFR 60-89)</option>
+                                <option value="Moderate">Moderate CKD / Microalbuminuria (eGFR 30-59)</option>
+                                <option value="Severe">Severe Nephropathy / Macroalbuminuria (eGFR &lt; 30)</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Panel 3: Live Output & Action Reports -->
+                <section class="panel panel-diagnostic-output">
+                    <div class="panel-header">
+                        <h3><i class="fa-solid fa-notes-medical"></i> CDSS Grading & Diagnostic Report</h3>
+                    </div>
+
+                    <!-- Grading Badges -->
+                    <div class="grading-dashboard">
+                        <div class="grading-box">
+                            <span class="box-label">Assessed ICDR Grade</span>
+                            <div class="grade-badge" id="grade-display">No Apparent DR</div>
+                        </div>
+                        <div class="grading-sub-row">
+                            <div class="grading-box">
+                                <span class="box-label">Macular Edema</span>
+                                <div class="sub-badge" id="dme-display">Not Present</div>
+                            </div>
+                            <div class="grading-box">
+                                <span class="box-label">Progression Risk</span>
+                                <div class="sub-badge" id="risk-display">Low Risk</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Diagnostic Draft Editor -->
+                    <div class="report-box">
+                        <div class="report-header">
+                            <span>Diagnostic Report Draft (Markdown)</span>
+                            <div class="report-actions">
+                                <button class="btn btn-sm btn-outline" id="btn-copy-report"
+                                    title="Copy report text to clipboard">
+                                    <i class="fa-solid fa-copy"></i> Copy
+                                </button>
+                                <button class="btn btn-sm btn-primary" id="btn-print-report"
+                                    title="Print physical report or export to PDF">
+                                    <i class="fa-solid fa-file-pdf"></i> Print/PDF
+                                </button>
+                            </div>
+                        </div>
+                        <textarea id="report-text" readonly class="report-textarea"></textarea>
+                    </div>
+
+                    <!-- Medico-legal Disclaimer -->
+                    <div class="legal-disclaimer">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span><strong>Medico-Legal Disclaimer:</strong> This diagnostic draft is for Clinical Decision
+                            Support System (CDSS) purposes only. It is not an automated diagnosis and must be thoroughly
+                            reviewed and verified by a licensed ophthalmologist or eye care professional.</span>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="dataset.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
