@@ -1,7 +1,7 @@
 # Native Windows PowerShell HTTP Web Server
 # Uses standard .NET System.Net.HttpListener (No external dependencies)
 
-$port = 8000
+$port = 8080
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$port/")
 

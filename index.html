@@ -116,6 +116,10 @@
                     <div class="panel-header">
                         <h3><i class="fa-solid fa-circle-dot"></i> Interactive Retinal Fundus Map</h3>
                         <div class="panel-actions">
+                            <label for="retina-upload" class="btn btn-sm btn-outline" style="cursor: pointer; margin-right: 6px;" title="Upload retinal fundus photograph">
+                                <i class="fa-solid fa-file-image"></i> Upload Photo
+                            </label>
+                            <input type="file" id="retina-upload" accept="image/*" style="display: none;">
                             <button class="btn btn-sm btn-icon-only" id="btn-clear-canvas"
                                 title="Clear all custom lesions">
                                 <i class="fa-regular fa-trash-can"></i> Clear Map
@@ -134,6 +138,34 @@
                                 <span class="label-tag label-macula" style="top: 50%; left: 35%;">Macula</span>
                                 <span class="label-tag label-fovea" style="top: 50%; left: 35%;">Fovea</span>
                             </div>
+                            <!-- AI Scanning HUD Overlay -->
+                            <div class="scan-overlay" id="scan-overlay">
+                                <div class="scanner-hud">
+                                    <i class="fa-solid fa-circle-notch fa-spin"></i>
+                                    <h4>AI DIAGNOSTIC SCANNING</h4>
+                                    <div id="scan-status">Segmenting layers...</div>
+                                    <div id="scan-progress">0%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Image Upload Controls (Visible when image uploaded) -->
+                    <div class="upload-controls" id="upload-controls-container" style="display: none;">
+                        <div class="upload-header">
+                            <span class="upload-title"><i class="fa-solid fa-image"></i> Retinal Image: <span id="uploaded-filename"></span></span>
+                            <button class="btn btn-sm btn-icon-only btn-remove" id="btn-remove-image" title="Remove image">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <div class="upload-actions">
+                            <div class="opacity-control">
+                                <label for="image-opacity">Photo Opacity:</label>
+                                <input type="range" id="image-opacity" min="0" max="1" step="0.05" value="0.8">
+                                <span id="val-image-opacity">80%</span>
+                            </div>
+                            <button class="btn btn-sm btn-primary" id="btn-ai-scan">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Run AI Scan
+                            </button>
                         </div>
                     </div>
                     <!-- Marker Selection Tool -->

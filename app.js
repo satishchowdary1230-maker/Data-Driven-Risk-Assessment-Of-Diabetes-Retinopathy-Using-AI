@@ -7,6 +7,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // State Variables
     let lesions = []; // Array of {x, y, type}
     let activePainter = 'microaneurysm'; // Current brush tool
+    let uploadedImage = null; // Stored Image object
+    let imageOpacity = 0.8; // opacity level (0.0 to 1.0)
+    let isScanning = false; // scanning state
+    let scanY = 12; // vertical position of scan line
+    let scanDirection = 1; // 1 for down, -1 for up
     
     // Canvas Elements
     const canvas = document.getElementById('retina-canvas');
@@ -55,6 +60,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnCopyReport = document.getElementById('btn-copy-report');
     const btnPrintReport = document.getElementById('btn-print-report');
     
+    // Upload & AI Elements
+    const retinaUpload = document.getElementById('retina-upload');
+    const uploadControlsContainer = document.getElementById('upload-controls-container');
+    const uploadedFilename = document.getElementById('uploaded-filename');
+    const btnRemoveImage = document.getElementById('btn-remove-image');
+    const imageOpacityInput = document.getElementById('image-opacity');
+    const valImageOpacity = document.getElementById('val-image-opacity');
+    const btnAiScan = document.getElementById('btn-ai-scan');
+    const scanOverlay = document.getElementById('scan-overlay');
+    const scanStatus = document.getElementById('scan-status');
+    const scanProgress = document.getElementById('scan-progress');
+    
     // Define Retinal Landmarks (Constant centers on a 500x500 canvas coordinates)
     const LANDMARKS = {
         opticDisc: { x: 390, y: 250, radius: 28 },
@@ -95,97 +112,117 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.arc(250, 250, 238, 0, Math.PI * 2);
         ctx.clip();
         
-        // 2. Optic Disc (Nasal side)
-        const discGrad = ctx.createRadialGradient(
-            LANDMARKS.opticDisc.x, LANDMARKS.opticDisc.y, 5,
-            LANDMARKS.opticDisc.x, LANDMARKS.opticDisc.y, LANDMARKS.opticDisc.radius
-        );
-        discGrad.addColorStop(0, '#ffe8bb'); // Bright center
-        discGrad.addColorStop(0.6, '#fca979'); // Orange rim
-        discGrad.addColorStop(1, '#c5613c'); // Outer edge
+        // Draw uploaded photo if loaded
+        if (uploadedImage) {
+            ctx.save();
+            ctx.globalAlpha = imageOpacity;
+            const scale = Math.max(canvas.width / uploadedImage.width, canvas.height / uploadedImage.height);
+            const x = (canvas.width - uploadedImage.width * scale) / 2;
+            const y = (canvas.height - uploadedImage.height * scale) / 2;
+            ctx.drawImage(uploadedImage, x, y, uploadedImage.width * scale, uploadedImage.height * scale);
+            ctx.restore();
+        }
         
-        ctx.beginPath();
-        ctx.arc(LANDMARKS.opticDisc.x, LANDMARKS.opticDisc.y, LANDMARKS.opticDisc.radius, 0, Math.PI * 2);
-        ctx.fillStyle = discGrad;
-        ctx.fill();
-        ctx.shadowBlur = 0; // Clear shadow
-        
-        // Optic Cup (Inner disc)
-        ctx.beginPath();
-        ctx.arc(LANDMARKS.opticDisc.x, LANDMARKS.opticDisc.y, 10, 0, Math.PI * 2);
-        ctx.fillStyle = '#fff4df';
-        ctx.fill();
-
-        // 3. Macula & Fovea (Temporal side)
-        const maculaGrad = ctx.createRadialGradient(
-            LANDMARKS.macula.x, LANDMARKS.macula.y, 5,
-            LANDMARKS.macula.x, LANDMARKS.macula.y, LANDMARKS.macula.radius
-        );
-        maculaGrad.addColorStop(0, '#150400');
-        maculaGrad.addColorStop(0.5, '#1e0700');
-        maculaGrad.addColorStop(1, '#2c0c00');
-        
-        ctx.beginPath();
-        ctx.arc(LANDMARKS.macula.x, LANDMARKS.macula.y, LANDMARKS.macula.radius, 0, Math.PI * 2);
-        ctx.fillStyle = maculaGrad;
-        ctx.fill();
-        
-        // Fovea center dot
-        ctx.beginPath();
-        ctx.arc(LANDMARKS.fovea.x, LANDMARKS.fovea.y, LANDMARKS.fovea.radius, 0, Math.PI * 2);
-        ctx.fillStyle = '#0a0100';
-        ctx.fill();
-
-        // 4. Retinal Blood Vessels (Branching from Optic Disc)
-        ctx.lineWidth = 1.8;
-        ctx.strokeStyle = '#a82c16'; // Primary red vessels
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        
-        const drawVessel = (coords) => {
+        // Blend schematic layers
+        const schematicAlpha = uploadedImage ? (1.0 - imageOpacity) : 1.0;
+        if (schematicAlpha > 0.01) {
+            ctx.save();
+            ctx.globalAlpha = schematicAlpha;
+            
+            // 2. Optic Disc (Nasal side)
+            const discGrad = ctx.createRadialGradient(
+                LANDMARKS.opticDisc.x, LANDMARKS.opticDisc.y, 5,
+                LANDMARKS.opticDisc.x, LANDMARKS.opticDisc.y, LANDMARKS.opticDisc.radius
+            );
+            discGrad.addColorStop(0, '#ffe8bb'); // Bright center
+            discGrad.addColorStop(0.6, '#fca979'); // Orange rim
+            discGrad.addColorStop(1, '#c5613c'); // Outer edge
+            
             ctx.beginPath();
-            ctx.moveTo(LANDMARKS.opticDisc.x, LANDMARKS.opticDisc.y);
-            for (let i = 0; i < coords.length; i++) {
-                ctx.lineTo(coords[i].x, coords[i].y);
-            }
-            ctx.stroke();
-        };
+            ctx.arc(LANDMARKS.opticDisc.x, LANDMARKS.opticDisc.y, LANDMARKS.opticDisc.radius, 0, Math.PI * 2);
+            ctx.fillStyle = discGrad;
+            ctx.fill();
+            ctx.shadowBlur = 0; // Clear shadow
+            
+            // Optic Cup (Inner disc)
+            ctx.beginPath();
+            ctx.arc(LANDMARKS.opticDisc.x, LANDMARKS.opticDisc.y, 10, 0, Math.PI * 2);
+            ctx.fillStyle = '#fff4df';
+            ctx.fill();
+
+            // 3. Macula & Fovea (Temporal side)
+            const maculaGrad = ctx.createRadialGradient(
+                LANDMARKS.macula.x, LANDMARKS.macula.y, 5,
+                LANDMARKS.macula.x, LANDMARKS.macula.y, LANDMARKS.macula.radius
+            );
+            maculaGrad.addColorStop(0, '#150400');
+            maculaGrad.addColorStop(0.5, '#1e0700');
+            maculaGrad.addColorStop(1, '#2c0c00');
+            
+            ctx.beginPath();
+            ctx.arc(LANDMARKS.macula.x, LANDMARKS.macula.y, LANDMARKS.macula.radius, 0, Math.PI * 2);
+            ctx.fillStyle = maculaGrad;
+            ctx.fill();
+            
+            // Fovea center dot
+            ctx.beginPath();
+            ctx.arc(LANDMARKS.fovea.x, LANDMARKS.fovea.y, LANDMARKS.fovea.radius, 0, Math.PI * 2);
+            ctx.fillStyle = '#0a0100';
+            ctx.fill();
+
+            // 4. Retinal Blood Vessels (Branching from Optic Disc)
+            ctx.lineWidth = 1.8;
+            ctx.strokeStyle = '#a82c16'; // Primary red vessels
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            
+            const drawVessel = (coords) => {
+                ctx.beginPath();
+                ctx.moveTo(LANDMARKS.opticDisc.x, LANDMARKS.opticDisc.y);
+                for (let i = 0; i < coords.length; i++) {
+                    ctx.lineTo(coords[i].x, coords[i].y);
+                }
+                ctx.stroke();
+            };
+            
+            // Superior Temporal Arcade (Curves above macula)
+            drawVessel([
+                { x: 375, y: 220 },
+                { x: 350, y: 170 },
+                { x: 290, y: 130 },
+                { x: 210, y: 125 },
+                { x: 130, y: 150 },
+                { x: 90, y: 200 }
+            ]);
+            
+            // Inferior Temporal Arcade (Curves below macula)
+            drawVessel([
+                { x: 375, y: 280 },
+                { x: 350, y: 330 },
+                { x: 295, y: 370 },
+                { x: 220, y: 375 },
+                { x: 140, y: 350 },
+                { x: 95, y: 300 }
+            ]);
+            
+            // Nasal Superior (Curves right)
+            drawVessel([
+                { x: 405, y: 225 },
+                { x: 430, y: 180 },
+                { x: 460, y: 140 }
+            ]);
+            
+            // Nasal Inferior (Curves right)
+            drawVessel([
+                { x: 405, y: 275 },
+                { x: 435, y: 320 },
+                { x: 465, y: 360 }
+            ]);
+            
+            ctx.restore();
+        }
         
-        // Superior Temporal Arcade (Curves above macula)
-        drawVessel([
-            { x: 375, y: 220 },
-            { x: 350, y: 170 },
-            { x: 290, y: 130 },
-            { x: 210, y: 125 },
-            { x: 130, y: 150 },
-            { x: 90, y: 200 }
-        ]);
-        
-        // Inferior Temporal Arcade (Curves below macula)
-        drawVessel([
-            { x: 375, y: 280 },
-            { x: 350, y: 330 },
-            { x: 295, y: 370 },
-            { x: 220, y: 375 },
-            { x: 140, y: 350 },
-            { x: 95, y: 300 }
-        ]);
-        
-        // Nasal Superior (Curves right)
-        drawVessel([
-            { x: 405, y: 225 },
-            { x: 430, y: 180 },
-            { x: 460, y: 140 }
-        ]);
-        
-        // Nasal Inferior (Curves right)
-        drawVessel([
-            { x: 405, y: 275 },
-            { x: 435, y: 320 },
-            { x: 465, y: 360 }
-        ]);
-        
-        ctx.restore();
+        ctx.restore(); // Restore clip
     }
     
     // Draw clinical markers/lesions
@@ -272,6 +309,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderCanvas() {
         drawRetinaBase();
         drawLesions();
+        drawScanLine();
+        updateLabelOpacities();
     }
 
     // ==========================================================================
@@ -596,6 +635,7 @@ ${stepsStr}
     
     // Handle clicks/touches on the retina map
     function handleCanvasInteraction(e) {
+        if (isScanning) return; // Prevent clicks while scanning
         e.preventDefault();
         const coord = getCanvasCoordinates(e);
         
@@ -1018,6 +1058,9 @@ ${stepsStr}
     // Reset Dashboard All
     btnResetAll.addEventListener('click', () => {
         if (datasetSelector) datasetSelector.value = '';
+        uploadedImage = null;
+        if (retinaUpload) retinaUpload.value = '';
+        if (uploadControlsContainer) uploadControlsContainer.style.display = 'none';
         togglePresetBtnClass(document.getElementById('preset-normal'));
         loadPreset('normal');
     });
@@ -1097,6 +1140,184 @@ ${stepsStr}
     // Initialization
     // ==========================================================================
     
+    // Update label tags opacity depending on schematic blend
+    function updateLabelOpacities() {
+        const schematicAlpha = uploadedImage ? (1.0 - imageOpacity) : 1.0;
+        document.querySelectorAll('.label-tag').forEach(tag => {
+            tag.style.opacity = schematicAlpha * 0.55;
+        });
+    }
+
+    // Draw active scanning bar on canvas
+    function drawScanLine() {
+        if (!isScanning) return;
+        
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(250, 250, 238, 0, Math.PI * 2);
+        ctx.clip();
+        
+        // Scan glowing line
+        ctx.strokeStyle = 'rgba(0, 210, 255, 0.8)';
+        ctx.lineWidth = 4;
+        ctx.shadowColor = 'rgba(0, 210, 255, 0.9)';
+        ctx.shadowBlur = 15;
+        
+        ctx.beginPath();
+        ctx.moveTo(12, scanY);
+        ctx.lineTo(488, scanY);
+        ctx.stroke();
+        
+        // Glowing tail overlay
+        const glowHeight = 45;
+        const scanGrad = ctx.createLinearGradient(0, scanY - glowHeight * scanDirection, 0, scanY);
+        scanGrad.addColorStop(0, 'rgba(0, 210, 255, 0)');
+        scanGrad.addColorStop(1, 'rgba(0, 210, 255, 0.2)');
+        
+        ctx.fillStyle = scanGrad;
+        if (scanDirection === 1) {
+            ctx.fillRect(12, scanY - glowHeight, 476, glowHeight);
+        } else {
+            ctx.fillRect(12, scanY, 476, glowHeight);
+        }
+        
+        ctx.restore();
+    }
+
+    // Animation loops for scan effects
+    function animateScan() {
+        if (!isScanning) return;
+        
+        scanY += 3.5 * scanDirection;
+        let progress = 0;
+        if (scanDirection === 1) {
+            progress = Math.min(100, Math.floor((scanY / canvas.height) * 100));
+        } else {
+            progress = Math.min(100, Math.floor(((canvas.height - scanY) / canvas.height) * 100));
+        }
+        
+        scanProgress.textContent = `${progress}%`;
+        
+        if (progress < 25) {
+            scanStatus.textContent = "Segmenting retinal layers...";
+        } else if (progress < 50) {
+            scanStatus.textContent = "Analyzing optic disc & macula...";
+        } else if (progress < 75) {
+            scanStatus.textContent = "Scanning vascular structures...";
+        } else {
+            scanStatus.textContent = "Detecting lesions & biomarkers...";
+        }
+        
+        if (scanY >= canvas.height - 12 && scanDirection === 1) {
+            scanDirection = -1;
+        } else if (scanY <= 12 && scanDirection === -1) {
+            completeScan();
+            return;
+        }
+        
+        renderCanvas();
+        requestAnimationFrame(animateScan);
+    }
+
+    // Load mock detection results
+    function completeScan() {
+        isScanning = false;
+        scanOverlay.style.display = 'none';
+        
+        lesions = [
+            { x: 220, y: 220, type: 'microaneurysm' },
+            { x: 160, y: 270, type: 'microaneurysm' },
+            { x: 150, y: 230, type: 'microaneurysm' },
+            { x: 230, y: 260, type: 'microaneurysm' },
+            { x: 310, y: 180, type: 'microaneurysm' },
+            { x: 280, y: 210, type: 'microaneurysm' },
+            { x: 130, y: 190, type: 'hemorrhage' },
+            { x: 270, y: 310, type: 'hemorrhage' },
+            { x: 170, y: 240, type: 'hard_exudate' },
+            { x: 175, y: 260, type: 'hard_exudate' },
+            { x: 200, y: 255, type: 'hard_exudate' },
+            { x: 210, y: 245, type: 'hard_exudate' },
+            { x: 245, y: 155, type: 'soft_exudate' }
+        ];
+        
+        cntMA.value = 6;
+        cntHEM.value = 2;
+        chkHardExudates.checked = true;
+        chkSoftExudates.checked = true;
+        chkHeMacula.checked = true;
+        chkMacularThickening.checked = true;
+        
+        runDiagnosis();
+        renderCanvas();
+        
+        btnAiScan.innerHTML = '<i class="fa-solid fa-check"></i> Scan Complete';
+        btnAiScan.style.backgroundColor = 'var(--color-normal)';
+        btnAiScan.style.color = '#fff';
+        btnAiScan.disabled = false;
+        
+        setTimeout(() => {
+            btnAiScan.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Run AI Scan';
+            btnAiScan.style.backgroundColor = '';
+            btnAiScan.style.color = '';
+        }, 3000);
+    }
+
+    // ==========================================================================
+    // Retina Image Upload & AI Scan Event Listeners
+    // ==========================================================================
+    
+    // Helper to start the AI scan and assessment flow
+    function startAiScan() {
+        if (!uploadedImage || isScanning) return;
+        
+        isScanning = true;
+        btnAiScan.disabled = true;
+        scanOverlay.style.display = 'flex';
+        scanY = 12;
+        scanDirection = 1;
+        
+        animateScan();
+    }
+
+    retinaUpload.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const img = new Image();
+            img.onload = () => {
+                uploadedImage = img;
+                uploadedFilename.textContent = file.name;
+                uploadControlsContainer.style.display = 'flex';
+                
+                imageOpacity = 0.8;
+                imageOpacityInput.value = 0.8;
+                valImageOpacity.textContent = '80%';
+                
+                renderCanvas();
+                startAiScan(); // Automatically run AI scan upon upload
+            };
+            img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+    
+    btnRemoveImage.addEventListener('click', () => {
+        uploadedImage = null;
+        retinaUpload.value = '';
+        uploadControlsContainer.style.display = 'none';
+        renderCanvas();
+    });
+    
+    imageOpacityInput.addEventListener('input', (e) => {
+        imageOpacity = parseFloat(e.target.value);
+        valImageOpacity.textContent = `${Math.round(imageOpacity * 100)}%`;
+        renderCanvas();
+    });
+    
+    btnAiScan.addEventListener('click', startAiScan);
+
     // Initial Render
     loadPreset('normal');
 });
